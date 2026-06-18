@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  accessToken  String // Stored to query the Gmail REST API (encrypted at rest)
+  refreshToken String? // Used to grab a new access token when old one expires (encrypted at rest)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  metrics      EmailStat[]
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model EmailStat {
+  id                  String   @id @default(uuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalNeglected      Int      @default(0)
+  unreadOver30Days    Int      @default(0)
+  newslettersUnopened Int      @default(0)
+  spaceSavedMB        Float    @default(0.0)
+  updatedAt           DateTime @updatedAt
+}
+
